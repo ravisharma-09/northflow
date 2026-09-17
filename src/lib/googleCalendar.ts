@@ -59,6 +59,15 @@ export function getCalendarErrorMessage(error: unknown, action: string) {
     return `Google Calendar is not configured for production. An administrator must add the calendar credentials before ${action}.`;
   }
 
+  if (
+    message.includes('PrismaClient') ||
+    message.includes('ENOTFOUND') ||
+    message.includes('database') ||
+    message.includes('tenant/user')
+  ) {
+    return 'Google Calendar is connected, but the CRM database is unavailable. Please try again later or contact the site administrator.';
+  }
+
   return action === 'loading availability'
     ? 'Failed to fetch availability.'
     : 'Failed to create the booking.';

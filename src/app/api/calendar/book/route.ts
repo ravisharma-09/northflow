@@ -1,11 +1,15 @@
 import { NextResponse } from 'next/server';
 import { addMinutes, parseISO } from 'date-fns';
+import type { calendar_v3 } from 'googleapis';
 import { prisma } from '@/lib/prisma';
 import nodemailer from 'nodemailer';
 import { buildEmail, formatTimeForClient, formatTimeIST } from '@/lib/emailTemplate';
 import { getCalendarErrorMessage, getConfiguredCalendar } from '@/lib/googleCalendar';
 
 export async function POST(request: Request) {
+  let calendarClient: calendar_v3.Calendar | undefined;
+  let createdEventId: string | undefined;
+
   try {
     const body = await request.json();
     const { name, email, whatsapp, businessName, services, message, slot, clientTimeZone } = body;
@@ -35,8 +39,8 @@ export async function POST(request: Request) {
       throw new Error('Google Calendar is not configured for production');
     }
 
-    const calendar = calendarConfig.calendar;
-    if (!calendar) {
+    calendarClient = calendarConfig.calendar;
+    if (!calendarClient) {
       throw new Error('Google Calendar is not configured');
     }
 
@@ -73,31 +77,54 @@ export async function POST(request: Request) {
       } : {}),
     };
 
-    const response = await calendar.events.insert({
+    const response = await calendarClient.events.insert({
       calendarId: process.env.GOOGLE_CALENDAR_ID || 'primary',
       conferenceDataVersion: 1,
       sendUpdates: 'none', // ← STOP Google from sending its own duplicate email
       requestBody: event,
     });
+    createdEventId = response.data.id || undefined;
 
     // Save to Prisma Database (now with timezone)
-    const newLead = await prisma.lead.create({
-      data: {
-        name,
-        email,
-        whatsapp: whatsapp || '',
-        businessName: businessName || '',
-        services: services?.join(', ') || '',
-        message: message || '',
-        meetLink: response.data.hangoutLink || '',
-        eventId: response.data.id || '',
-        meetingStart: startDateTime,
-        meetingEnd: endDateTime,
-        timezone: tz,
-        status: 'New',
-        remindersSent: 0,
+    let newLead;
+    try {
+      newLead = await prisma.lead.create({
+        data: {
+          name,
+          email,
+          whatsapp: whatsapp || '',
+          businessName: businessName || '',
+          services: services?.join(', ') || '',
+          message: message || '',
+          meetLink: response.data.hangoutLink || '',
+          eventId: response.data.id || '',
+          meetingStart: startDateTime,
+          meetingEnd: endDateTime,
+          timezone: tz,
+          status: 'New',
+          remindersSent: 0,
+        }
+      });
+    } catch (databaseError) {
+      if (createdEventId) {
+        try {
+          await calendarClient.events.delete({
+            calendarId: process.env.GOOGLE_CALENDAR_ID || 'primary',
+            eventId: createdEventId,
+          });
+          console.warn('[api/calendar/book] rolled back calendar event after CRM failure', {
+            eventId: createdEventId,
+          });
+        } catch (rollbackError) {
+          console.error('[api/calendar/book] failed to roll back calendar event after CRM failure', {
+            eventId: createdEventId,
+            error: String(rollbackError),
+          });
+        }
       }
-    });
+
+      throw databaseError;
+    }
 
     // Send Styled Confirmation Emails
     if (process.env.GMAIL_APP_PASSWORD) {
