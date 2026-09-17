@@ -35,6 +35,10 @@ export async function GET(request: Request) {
   }
 
   try {
+    if (calendarConfig.mode === 'unconfigured') {
+      throw new Error('Google Calendar is not configured for production');
+    }
+
     const calendar = calendarConfig.calendar;
     if (!calendar) {
       throw new Error('Google Calendar is not configured');
