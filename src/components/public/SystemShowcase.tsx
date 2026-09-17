@@ -17,7 +17,7 @@ export default function SystemShowcase() {
             </p>
           </Reveal>
 
-          <Reveal className="relative min-h-[540px] md:min-h-[620px]" delay={0.12}>
+          <Reveal className="relative min-h-[360px] sm:min-h-[450px] md:min-h-[620px] mt-8 lg:mt-0" delay={0.12}>
             <div className="absolute inset-x-0 bottom-0 overflow-hidden rounded-[8px] border border-foreground bg-foreground p-3 shadow-premium md:left-[8%]">
               <Image
                 src="/macbook_screen.png"

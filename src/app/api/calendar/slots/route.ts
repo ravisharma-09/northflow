@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
-import { google } from 'googleapis';
-import { addDays, setHours, setMinutes, startOfDay, isBefore, isAfter, formatISO, addMinutes } from 'date-fns';
+import { setHours, setMinutes, startOfDay, isBefore, isAfter, formatISO, addMinutes } from 'date-fns';
+import { getCalendarErrorMessage, getConfiguredCalendar } from '@/lib/googleCalendar';
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
@@ -11,10 +11,13 @@ export async function GET(request: Request) {
   }
 
   const requestedDate = startOfDay(new Date(dateParam));
+  const calendarConfig = getConfiguredCalendar();
 
-  // If no Google credentials, return MOCK data so the UI can be previewed!
-  if (!process.env.GOOGLE_CLIENT_EMAIL || !process.env.GOOGLE_PRIVATE_KEY) {
-    console.warn("⚠️ NO GOOGLE SERVICE ACCOUNT CREDENTIALS FOUND. Returning mock available slots for UI preview.");
+  console.log('[api/calendar/slots] request', { date: dateParam, mode: calendarConfig.mode });
+
+  // If no Google credentials, return mock data so the UI can be previewed.
+  if (calendarConfig.mode === 'mock') {
+    console.warn('[api/calendar/slots] no Google credentials; returning mock availability');
     
     // Generate some mock slots from 11am to midnight (24:00)
     const mockSlots = [];
@@ -32,16 +35,10 @@ export async function GET(request: Request) {
   }
 
   try {
-    // 1. Initialize Google Auth with Service Account
-    const auth = new google.auth.GoogleAuth({
-      credentials: {
-        client_email: process.env.GOOGLE_CLIENT_EMAIL,
-        private_key: process.env.GOOGLE_PRIVATE_KEY.replace(/\\n/g, '\n'), // Handle escaped newlines from Vercel env
-      },
-      scopes: ['https://www.googleapis.com/auth/calendar'],
-    });
-
-    const calendar = google.calendar({ version: 'v3', auth });
+    const calendar = calendarConfig.calendar;
+    if (!calendar) {
+      throw new Error('Google Calendar is not configured');
+    }
 
     // 2. Define the working hours (11 AM to 12 AM / Midnight)
     const workStart = setHours(requestedDate, 11);
@@ -83,9 +80,13 @@ export async function GET(request: Request) {
       currentSlot = addMinutes(currentSlot, 60);
     }
 
+    console.log('[api/calendar/slots] success', { date: dateParam, slotCount: availableSlots.length });
     return NextResponse.json({ slots: availableSlots });
   } catch (error) {
-    console.error('Error fetching calendar slots:', error);
-    return NextResponse.json({ error: 'Failed to fetch availability' }, { status: 500 });
+    console.error('[api/calendar/slots] failed', {
+      error: String(error),
+      stack: error instanceof Error ? error.stack : undefined,
+    });
+    return NextResponse.json({ error: getCalendarErrorMessage(error, 'loading availability') }, { status: 500 });
   }
 }

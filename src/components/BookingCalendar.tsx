@@ -14,6 +14,9 @@ export default function BookingCalendar({ formData, onComplete, onBack }: any) {
   const [booking, setBooking] = useState(false);
   const [success, setSuccess] = useState(false);
   const [meetLink, setMeetLink] = useState<string | null>(null);
+  const [calendarError, setCalendarError] = useState<string | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [retryCount, setRetryCount] = useState(0);
   const [userTimezone, setUserTimezone] = useState<string>('UTC');
 
   // Generate the next 14 days for the horizontal date picker
@@ -31,24 +34,31 @@ export default function BookingCalendar({ formData, onComplete, onBack }: any) {
   useEffect(() => {
     async function fetchSlots() {
       setLoading(true);
+      setCalendarError(null);
       try {
         const dateStr = format(selectedDate, 'yyyy-MM-dd');
         const res = await fetch(`/api/calendar/slots?date=${dateStr}`);
         const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.error || 'Failed to fetch availability');
+        }
         setAvailableSlots(data.slots || []);
         setSelectedSlot(null); // Reset selected slot when date changes
       } catch (e) {
         console.error("Failed to fetch slots", e);
+        setAvailableSlots([]);
+        setCalendarError(e instanceof Error ? e.message : 'Failed to fetch availability');
       } finally {
         setLoading(false);
       }
     }
     fetchSlots();
-  }, [selectedDate]);
+  }, [selectedDate, retryCount]);
 
   const handleBook = async () => {
     if (!selectedSlot) return;
     setBooking(true);
+    setErrorMessage(null);
     try {
       const res = await fetch('/api/calendar/book', {
         method: 'POST',
@@ -60,16 +70,15 @@ export default function BookingCalendar({ formData, onComplete, onBack }: any) {
         }),
       });
       const data = await res.json();
-      if (data.success) {
-        setSuccess(true);
-        setMeetLink(data.meetLink);
-        if (onComplete) onComplete(data);
-      } else {
-        alert(`Booking failed: ${data.error || 'Unknown error'}`);
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || 'Booking failed');
       }
+      setSuccess(true);
+      setMeetLink(data.meetLink);
+      if (onComplete) onComplete(data);
     } catch (e) {
       console.error(e);
-      alert("An error occurred.");
+      setErrorMessage(e instanceof Error ? e.message : 'An error occurred while booking');
     } finally {
       setBooking(false);
     }
@@ -91,7 +100,7 @@ export default function BookingCalendar({ formData, onComplete, onBack }: any) {
 
   if (success) {
     return (
-      <motion.div 
+      <motion.div
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
         className="w-full h-full flex flex-col items-center justify-center p-10 text-center"
@@ -118,14 +127,14 @@ export default function BookingCalendar({ formData, onComplete, onBack }: any) {
   return (
     <div className="w-full flex flex-col">
       {/* Header Area */}
-      <div className="mb-10 text-center md:text-left flex flex-col md:flex-row md:items-end justify-between gap-4">
+      <div className="mb-6 text-center md:text-left flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div className="text-left">
-          <h2 className="text-3xl md:text-5xl font-bold text-foreground mb-2">Select a Time</h2>
-          <p className="text-lg text-muted">Choose a slot for your discovery call.</p>
+          <h2 className="text-2xl md:text-4xl font-bold text-foreground mb-1">Select a Time</h2>
+          <p className="text-base text-muted">Choose a slot for your discovery call.</p>
         </div>
         <div className="flex items-center gap-2 text-sm font-medium px-4 py-2 bg-surface rounded-full border border-border self-center md:self-auto">
           <Globe className="w-4 h-4 text-muted" />
-          <span className="text-foreground">Times shown in <span className="font-bold">{userTimezone}</span></span>
+          <span className="text-foreground truncate max-w-[200px] sm:max-w-none">Times shown in <span className="font-bold">{userTimezone}</span></span>
         </div>
       </div>
 
@@ -138,17 +147,17 @@ export default function BookingCalendar({ formData, onComplete, onBack }: any) {
               <button
                 key={date.toISOString()}
                 onClick={() => setSelectedDate(date)}
-                className={`flex flex-col items-center justify-center min-w-[100px] p-5 rounded-[24px] transition-all duration-300 border ${
-                  isSelected 
-                  ? 'bg-foreground text-background border-foreground shadow-xl scale-105' 
+                className={`flex flex-col items-center justify-center min-w-[80px] p-3 rounded-[16px] transition-all duration-300 border ${
+                  isSelected
+                  ? 'bg-foreground text-background border-foreground shadow-lg scale-105'
                   : 'bg-surface/30 text-foreground border-border hover:border-foreground/30 hover:bg-surface'
                 }`}
               >
-                <span className={`text-xs font-bold uppercase tracking-wider mb-1 ${isSelected ? 'text-background/80' : 'text-muted'}`}>
+                <span className={`text-[10px] font-bold uppercase tracking-wider mb-1 ${isSelected ? 'text-background/80' : 'text-muted'}`}>
                   {format(date, 'MMM')}
                 </span>
-                <span className="text-3xl font-bold mb-1">{format(date, 'dd')}</span>
-                <span className={`text-sm font-medium ${isSelected ? 'text-background/90' : 'text-foreground/70'}`}>
+                <span className="text-2xl font-bold mb-0.5">{format(date, 'dd')}</span>
+                <span className={`text-xs font-medium ${isSelected ? 'text-background/90' : 'text-foreground/70'}`}>
                   {format(date, 'EEE')}
                 </span>
               </button>
@@ -165,6 +174,18 @@ export default function BookingCalendar({ formData, onComplete, onBack }: any) {
           <div className="absolute inset-0 flex items-center justify-center">
             <Loader2 className="w-10 h-10 animate-spin text-muted" />
           </div>
+        ) : calendarError ? (
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 px-6 text-center text-muted text-lg">
+            <p>We could not load the calendar right now.</p>
+            <p className="text-sm text-muted/80">{calendarError}</p>
+            <button
+              type="button"
+              onClick={() => setRetryCount((current) => current + 1)}
+              className="rounded-full bg-foreground px-5 py-2 text-sm font-bold text-background transition-transform hover:scale-105"
+            >
+              Try again
+            </button>
+          </div>
         ) : availableSlots.length === 0 ? (
           <div className="absolute inset-0 flex items-center justify-center text-muted text-lg">
             No slots available on this day. Please select another.
@@ -177,9 +198,9 @@ export default function BookingCalendar({ formData, onComplete, onBack }: any) {
                 <button
                   key={isoString}
                   onClick={() => setSelectedSlot(isoString)}
-                  className={`py-5 px-4 rounded-[20px] text-lg font-bold transition-all duration-300 border flex items-center justify-center gap-2 ${
+                  className={`py-3 px-3 rounded-[12px] text-sm font-bold transition-all duration-300 border flex items-center justify-center gap-2 ${
                     isSelected
-                      ? 'bg-foreground text-background border-foreground shadow-lg scale-105'
+                      ? 'bg-foreground text-background border-foreground shadow-md scale-105'
                       : 'bg-surface/30 text-foreground border-border hover:border-foreground/40 hover:bg-surface'
                   }`}
                 >
@@ -192,15 +213,15 @@ export default function BookingCalendar({ formData, onComplete, onBack }: any) {
 
         {/* Floating Confirm Button */}
         {selectedSlot && (
-          <motion.div 
+          <motion.div
             initial={{ y: 50, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
-            className="fixed bottom-8 left-1/2 -translate-x-1/2 w-full max-w-md px-4 z-50"
+            className="mt-8 w-full max-w-sm mx-auto"
           >
             <button
               onClick={handleBook}
               disabled={booking}
-              className="w-full py-5 bg-foreground text-background rounded-full font-bold text-lg shadow-2xl hover:scale-[1.02] transition-transform flex items-center justify-center gap-3 border-4 border-background disabled:opacity-70 disabled:hover:scale-100"
+              className="w-full py-4 bg-foreground text-background rounded-full font-bold text-base shadow-2xl hover:scale-[1.02] transition-transform flex items-center justify-center gap-2 border-[3px] border-background disabled:opacity-70 disabled:hover:scale-100"
             >
               {booking ? (
                 <>
@@ -215,6 +236,9 @@ export default function BookingCalendar({ formData, onComplete, onBack }: any) {
             </button>
           </motion.div>
         )}
+        {errorMessage && selectedSlot ? (
+          <p role="alert" className="mt-4 text-center text-sm font-medium text-red-600">{errorMessage}</p>
+        ) : null}
       </div>
     </div>
   );

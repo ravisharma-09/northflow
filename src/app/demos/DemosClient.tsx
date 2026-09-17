@@ -39,7 +39,7 @@ export default function DemosClient() {
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 1, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
-          className={`${displayFont.className} text-[clamp(4rem,9vw,9rem)] font-black leading-[0.85] tracking-tighter mb-8 text-white max-w-5xl`}
+          className={`${displayFont.className} text-[clamp(2.5rem,10vw,9rem)] font-black leading-[0.85] tracking-tighter mb-8 text-white max-w-5xl hyphens-auto break-words`}
         >
           Industry Concept Demonstrations
         </motion.h1>

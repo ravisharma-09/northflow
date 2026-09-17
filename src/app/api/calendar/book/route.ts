@@ -1,9 +1,9 @@
 import { NextResponse } from 'next/server';
-import { google } from 'googleapis';
 import { addMinutes, parseISO } from 'date-fns';
 import { prisma } from '@/lib/prisma';
 import nodemailer from 'nodemailer';
 import { buildEmail, formatTimeForClient, formatTimeIST } from '@/lib/emailTemplate';
+import { getCalendarErrorMessage, getConfiguredCalendar } from '@/lib/googleCalendar';
 
 export async function POST(request: Request) {
   try {
@@ -17,10 +17,13 @@ export async function POST(request: Request) {
     const startDateTime = parseISO(slot);
     const endDateTime = addMinutes(startDateTime, 45); // 45 min meeting
     const tz = clientTimeZone || 'Asia/Kolkata';
+    const calendarConfig = getConfiguredCalendar();
 
-    // If no Google credentials, return MOCK success so the UI can be previewed!
-    if (!process.env.GOOGLE_CLIENT_EMAIL || !process.env.GOOGLE_PRIVATE_KEY) {
-      console.warn("⚠️ NO GOOGLE SERVICE ACCOUNT CREDENTIALS FOUND. Simulating successful booking.");
+    console.log('[api/calendar/book] request', { slot, mode: calendarConfig.mode });
+
+    // If no Google credentials, return mock success so the UI can be previewed.
+    if (calendarConfig.mode === 'mock') {
+      console.warn('[api/calendar/book] no Google credentials; simulating booking');
       await new Promise(r => setTimeout(r, 1000));
       return NextResponse.json({ 
         success: true, 
@@ -28,16 +31,10 @@ export async function POST(request: Request) {
       });
     }
 
-    // 1. Initialize Google Auth with Service Account
-    const auth = new google.auth.GoogleAuth({
-      credentials: {
-        client_email: process.env.GOOGLE_CLIENT_EMAIL,
-        private_key: process.env.GOOGLE_PRIVATE_KEY.replace(/\\n/g, '\n'), // Handle escaped newlines from Vercel env
-      },
-      scopes: ['https://www.googleapis.com/auth/calendar'],
-    });
-
-    const calendar = google.calendar({ version: 'v3', auth });
+    const calendar = calendarConfig.calendar;
+    if (!calendar) {
+      throw new Error('Google Calendar is not configured');
+    }
 
     // 2. Create the Event with Google Meet link and Attendees
     const event = {
@@ -62,6 +59,14 @@ export async function POST(request: Request) {
         dateTime: endDateTime.toISOString(),
         timeZone: tz,
       },
+      ...(calendarConfig.mode === 'oauth' ? {
+        conferenceData: {
+          createRequest: {
+            requestId: `northflow-${Date.now()}`,
+            conferenceSolutionKey: { type: 'hangoutsMeet' },
+          },
+        },
+      } : {}),
     };
 
     const response = await calendar.events.insert({
@@ -201,6 +206,7 @@ export async function POST(request: Request) {
       }).catch(console.error);
     }
 
+    console.log('[api/calendar/book] success', { eventId: response.data.id });
     return NextResponse.json({ 
       success: true, 
       meetLink: response.data.hangoutLink,
@@ -208,7 +214,10 @@ export async function POST(request: Request) {
     });
 
   } catch (error: any) {
-    console.error('Error creating calendar event via OAuth:', error);
-    return NextResponse.json({ error: error.message || 'Failed to create booking' }, { status: 500 });
+    console.error('[api/calendar/book] failed', {
+      error: String(error),
+      stack: error instanceof Error ? error.stack : undefined,
+    });
+    return NextResponse.json({ error: getCalendarErrorMessage(error, 'creating the booking') }, { status: 500 });
   }
 }

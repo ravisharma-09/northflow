@@ -1,0 +1,60 @@
+import { google, calendar_v3 } from 'googleapis';
+
+export type CalendarMode = 'service-account' | 'oauth' | 'mock';
+
+type CalendarConfig = {
+  mode: CalendarMode;
+  calendar?: calendar_v3.Calendar;
+};
+
+export function getConfiguredCalendar(): CalendarConfig {
+  const clientEmail = process.env.GOOGLE_CLIENT_EMAIL;
+  const privateKey = process.env.GOOGLE_PRIVATE_KEY;
+
+  if (clientEmail && privateKey) {
+    const auth = new google.auth.GoogleAuth({
+      credentials: {
+        client_email: clientEmail,
+        private_key: privateKey.replace(/\\n/g, '\n'),
+      },
+      scopes: ['https://www.googleapis.com/auth/calendar'],
+    });
+
+    return {
+      mode: 'service-account',
+      calendar: google.calendar({ version: 'v3', auth }),
+    };
+  }
+
+  const clientId = process.env.GOOGLE_CLIENT_ID;
+  const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
+  const refreshToken = process.env.GOOGLE_REFRESH_TOKEN;
+
+  if (clientId && clientSecret && refreshToken) {
+    const auth = new google.auth.OAuth2(clientId, clientSecret);
+    auth.setCredentials({ refresh_token: refreshToken });
+
+    return {
+      mode: 'oauth',
+      calendar: google.calendar({ version: 'v3', auth }),
+    };
+  }
+
+  return { mode: 'mock' };
+}
+
+export function getCalendarErrorMessage(error: unknown, action: string) {
+  const message = error instanceof Error ? error.message : String(error);
+
+  if (message.includes('invalid_grant')) {
+    return `Google Calendar authentication has expired. An administrator must reconnect Google Calendar before ${action}.`;
+  }
+
+  if (message.includes('insufficient authentication scopes')) {
+    return `Google Calendar is missing permission to ${action}. An administrator must reconnect it with calendar access.`;
+  }
+
+  return action === 'loading availability'
+    ? 'Failed to fetch availability.'
+    : 'Failed to create the booking.';
+}

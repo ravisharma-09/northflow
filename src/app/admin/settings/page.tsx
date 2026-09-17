@@ -2,6 +2,7 @@ import { Settings, Shield, Mail, Key } from 'lucide-react';
 import { getServerSession } from 'next-auth/next';
 import { authOptions } from '@/lib/auth';
 import { redirect } from 'next/navigation';
+import Link from 'next/link';
 
 export default async function SettingsPage() {
   const session = await getServerSession(authOptions);
@@ -50,6 +51,19 @@ export default async function SettingsPage() {
               </div>
             </div>
           </div>
+        </div>
+
+        <div className="bg-surface border border-border rounded-2xl p-6 shadow-sm md:col-span-2">
+          <h2 className="text-xl font-bold mb-2 flex items-center gap-2"><Key className="w-5 h-5" /> Google Calendar Connection</h2>
+          <p className="text-sm text-muted leading-6 max-w-2xl">
+            If booking shows an expired authentication error, reconnect the Google account used for the calendar. Google will return a new refresh token after consent.
+          </p>
+          <Link
+            href="/api/auth/google"
+            className="mt-5 inline-flex items-center justify-center rounded-xl bg-foreground px-5 py-3 text-sm font-bold text-background transition-transform hover:scale-[1.02]"
+          >
+            Reconnect Google Calendar
+          </Link>
         </div>
 
       </div>
