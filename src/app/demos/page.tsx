@@ -21,11 +21,11 @@ export default function DemosPage() {
     "@type": "CollectionPage",
     name: "NorthFlow Industry Concept Demos",
     description: "Five fictional service-business website and customer-journey demonstrations.",
-    url: "https://northflow.in/demos",
+    url: "https://www.northflow.in/demos",
     hasPart: demoSites.map((demo) => ({
       "@type": "WebPage",
       name: `${demo.businessName} Concept Demo`,
-      url: `https://northflow.in/demos/${demo.slug}`,
+      url: `https://www.northflow.in/demos/${demo.slug}`,
       description: demo.metadata.description,
     })),
   };

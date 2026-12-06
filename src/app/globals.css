@@ -117,27 +117,111 @@ html {
 }
 
 .public-site {
-  --background: #f5eee5;
-  --foreground: #11100d;
-  --surface: #fffdf8;
-  --surface-strong: #fffdf8;
-  --border: #d7d0c8;
-  --muted: #605b53;
-  --brand: #e08d57;
-  --brand-hover: #c97845;
-  --brand-muted: rgba(224, 141, 87, 0.13);
-  --shadow: 0 18px 44px rgba(73, 50, 32, 0.08);
-  --paper-secondary: #f6e8db;
-  --ink-surface: #11100d;
-  --ink-text: #f5eee5;
-  --glass-bg: rgba(245, 238, 229, 0.97);
-  --glass-border: #d7d0c8;
-  --card-bg: #fffdf8;
-  --card-border: #d7d0c8;
+  --background: #f3f0e8;
+  --foreground: #0e0e0c;
+  --surface: #fbfaf6;
+  --surface-strong: #ffffff;
+  --border: #d9d4c7;
+  --muted: #5a564d;
+  --brand: #ff4d00;
+  --brand-hover: #e04400;
+  --brand-muted: rgba(255, 77, 0, 0.12);
+  --lime: #c8ff2e;
+  --orange: #ff4d00;
+  --ink: #0e0e0c;
+  --shadow: 0 18px 44px rgba(14, 14, 12, 0.08);
+  --paper-secondary: #ebe6da;
+  --ink-surface: #0e0e0c;
+  --ink-text: #f3f0e8;
+  --glass-bg: rgba(243, 240, 232, 0.9);
+  --glass-border: #d9d4c7;
+  --card-bg: #fbfaf6;
+  --card-border: #d9d4c7;
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans), sans-serif;
   isolation: isolate;
+}
+
+.public-site ::selection {
+  background: var(--lime);
+  color: var(--ink);
+}
+
+.display {
+  font-family: var(--font-display), sans-serif;
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  line-height: 0.88;
+}
+
+/* Word-by-word rise. Transform only, so no layout shift and LCP text is never hidden by opacity. */
+.split-word {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+.split-word > span {
+  display: inline-block;
+}
+/* Armed by JS only, so text is visible if scripts never run. */
+.split-armed .split-word > span {
+  transform: translateY(105%);
+  transition: transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+  transition-delay: calc(var(--i, 0) * 55ms);
+}
+.split-armed.split-in .split-word > span {
+  transform: none;
+}
+.split-load .split-word > span {
+  animation: split-rise 0.95s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: calc(120ms + var(--i, 0) * 65ms);
+}
+@keyframes split-rise {
+  from { transform: translateY(105%); }
+  to { transform: none; }
+}
+
+/* Service rows: colour floods up from the bottom on hover/focus. */
+.flood {
+  position: relative;
+  isolation: isolate;
+}
+.flood::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--flood, var(--lime));
+  transform: scaleY(0);
+  transform-origin: bottom;
+  transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.flood:hover::before,
+.flood:focus-visible::before {
+  transform: scaleY(1);
+}
+
+.soft-cursor-dot,
+.soft-cursor-orb {
+  position: fixed;
+  left: 0;
+  top: 0;
+  border-radius: 999px;
+  pointer-events: none;
+}
+.soft-cursor-dot {
+  width: 8px;
+  height: 8px;
+  margin: -4px 0 0 -4px;
+}
+.soft-cursor-orb {
+  width: 38px;
+  height: 38px;
+  margin: -19px 0 0 -19px;
+  border: 1.5px solid;
 }
 
 .public-section {
@@ -238,6 +322,9 @@ html {
     scroll-behavior: auto !important;
     transition-duration: 0.001ms !important;
   }
+
+  .split-word > span { transform: none !important; animation: none !important; }
+  .flood::before { transition: none !important; }
 
   .public-marquee {
     animation: none !important;

@@ -1,51 +1,23 @@
 import { MetadataRoute } from 'next';
 import { demoSites } from '@/data/demo-sites';
+import { services, SHOW_GROVER_CASE_STUDY, SITE_URL } from '@/lib/site';
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = 'https://northflow.in';
+  const page = (path: string, priority: number, changeFrequency: 'weekly' | 'monthly' = 'monthly') => ({
+    url: `${SITE_URL}${path}`,
+    lastModified: new Date(),
+    changeFrequency,
+    priority,
+  });
 
   return [
-    {
-      url: baseUrl,
-      lastModified: new Date(),
-      changeFrequency: 'weekly',
-      priority: 1.0,
-    },
-    {
-      url: `${baseUrl}/start`,
-      lastModified: new Date(),
-      changeFrequency: 'monthly',
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/systems/website`,
-      lastModified: new Date(),
-      changeFrequency: 'monthly',
-      priority: 0.9,
-    },
-    {
-      url: `${baseUrl}/systems/automation`,
-      lastModified: new Date(),
-      changeFrequency: 'monthly',
-      priority: 0.9,
-    },
-    {
-      url: `${baseUrl}/systems/dashboards`,
-      lastModified: new Date(),
-      changeFrequency: 'monthly',
-      priority: 0.9,
-    },
-    {
-      url: `${baseUrl}/demos`,
-      lastModified: new Date(),
-      changeFrequency: 'monthly',
-      priority: 0.8,
-    },
-    ...demoSites.map((demo) => ({
-      url: `${baseUrl}/demos/${demo.slug}`,
-      lastModified: new Date(),
-      changeFrequency: 'monthly' as const,
-      priority: 0.7,
-    })),
+    page('', 1.0, 'weekly'),
+    ...services.map((s) => page(`/${s.slug}`, 0.9)),
+    page('/start', 0.8),
+    page('/systems/automation', 0.6),
+    page('/systems/dashboards', 0.6),
+    ...(SHOW_GROVER_CASE_STUDY ? [page('/work/dr-namita-grover', 0.8)] : []),
+    page('/demos', 0.7),
+    ...demoSites.map((demo) => page(`/demos/${demo.slug}`, 0.5)),
   ];
 }

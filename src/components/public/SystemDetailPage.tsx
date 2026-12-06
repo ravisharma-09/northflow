@@ -52,9 +52,9 @@ export default function SystemDetailPage({ config }: { config: SystemPageConfig 
       <main>
         <section className="public-paper-gradient border-b border-border py-20 md:py-28">
           <Container>
-            <a href="/#systems" className="public-focus group inline-flex items-center gap-2 text-sm font-black text-muted hover:text-foreground">
+            <a href="/app-development" className="public-focus group inline-flex items-center gap-2 text-sm font-black text-muted hover:text-foreground">
               <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-1" />
-              Back to systems
+              Custom app development
             </a>
             <Reveal className="mt-14 max-w-5xl">
               <Eyebrow className="text-muted">{config.eyebrow}</Eyebrow>

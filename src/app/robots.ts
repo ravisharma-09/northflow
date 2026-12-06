@@ -1,14 +1,10 @@
 import { MetadataRoute } from 'next';
+import { SITE_URL } from '@/lib/site';
 
 export default function robots(): MetadataRoute.Robots {
   return {
-    rules: [
-      {
-        userAgent: '*',
-        allow: '/',
-        disallow: ['/api/', '/_next/', '/admin/', '/login/'],
-      },
-    ],
-    sitemap: 'https://northflow.in/sitemap.xml',
+    // /_next/ must stay crawlable so Google can render CSS and JS.
+    rules: [{ userAgent: '*', allow: '/', disallow: ['/api/', '/admin/', '/login/'] }],
+    sitemap: `${SITE_URL}/sitemap.xml`,
   };
 }

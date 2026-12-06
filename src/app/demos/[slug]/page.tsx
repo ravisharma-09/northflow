@@ -37,9 +37,9 @@ export default function DemoPage({ params }: Props) {
     "@type": "WebPage",
     name: `${demo.businessName} Concept Demo`,
     description: demo.metadata.description,
-    url: `https://northflow.in/demos/${demo.slug}`,
+    url: `https://www.northflow.in/demos/${demo.slug}`,
     additionalType: "Concept Demo",
-    isPartOf: { "@type": "WebSite", name: "NorthFlow", url: "https://northflow.in" },
+    isPartOf: { "@type": "WebSite", name: "NorthFlow", url: "https://www.northflow.in" },
   };
 
   return (

@@ -1,29 +1,27 @@
 import { ArrowUpRight } from "lucide-react";
-import { ButtonLink, Container, Eyebrow, Section } from "./Primitives";
-import { Reveal } from "./Reveal";
+import { Container } from "./Primitives";
+import { Magnetic, SplitText } from "./Motion";
 
-export default function StrategyCTA() {
+export default function StrategyCTA({ title = "Got a project? Let's build it." }: { title?: string }) {
   return (
-    <Section className="public-ink">
-      <Container>
-        <Reveal className="grid gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:items-end">
-          <div>
-            <Eyebrow className="text-muted">Start with the workflow</Eyebrow>
-            <h2 className="mt-7 text-[clamp(3.25rem,6.3vw,6rem)] font-black leading-[0.92]">
-              Let&apos;s build the system <span className="editorial-serif block">your business is missing.</span>
-            </h2>
-          </div>
-          <div className="lg:pb-2">
-            <p className="max-w-xl text-base font-medium leading-8 text-muted">
-              Bring the current process, the tools you already use and the point where work keeps falling apart. We will map the right next system.
-            </p>
-            <ButtonLink href="/start" variant="light" className="mt-8">
-              Book a strategy call
-              <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-            </ButtonLink>
-          </div>
-        </Reveal>
+    <section className="bg-[var(--lime)] py-20 text-[var(--ink)] md:py-28">
+      <Container className="grid gap-10 lg:grid-cols-[1fr_auto] lg:items-end">
+        <SplitText text={title} className="display max-w-5xl text-[clamp(3.2rem,8vw,7.5rem)]" />
+        <div>
+          <p className="max-w-sm text-sm font-semibold leading-7">
+            Tell us what you need. A free call, then a clear scope and quote — no obligation.
+          </p>
+          <Magnetic className="mt-7">
+            <a
+              href="/start"
+              className="public-focus group inline-flex min-h-16 items-center gap-3 rounded-full bg-[var(--ink)] px-8 text-base font-extrabold text-[var(--lime)] transition-colors hover:bg-[var(--orange)] hover:text-[var(--ink)]"
+            >
+              Book a free call
+              <ArrowUpRight className="h-5 w-5 transition-transform group-hover:rotate-45" />
+            </a>
+          </Magnetic>
+        </div>
       </Container>
-    </Section>
+    </section>
   );
 }

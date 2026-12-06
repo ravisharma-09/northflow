@@ -3,10 +3,12 @@
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowUpRight, Menu, X } from "lucide-react";
 import { useEffect, useState } from "react";
+import CustomCursor from "@/components/CustomCursor";
+import { services } from "@/lib/site";
 
 const links = [
-  { label: "Systems", href: "/#systems" },
-  { label: "How It Works", href: "/#process" },
+  { label: "Services", href: "/#services" },
+  { label: "Process", href: "/#process" },
   { label: "Demos", href: "/demos" },
 ];
 
@@ -22,11 +24,12 @@ export default function PublicHeader() {
   }, [open]);
 
   return (
+    <>
     <motion.header
       initial={reduceMotion ? false : { opacity: 0, y: -12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.46, ease: [0.16, 1, 0.3, 1] }}
-      className="public-site sticky top-0 z-50 border-b border-border bg-[rgba(245,238,229,0.97)]"
+      className="public-site sticky top-0 z-50 border-b border-border bg-[var(--glass-bg)] backdrop-blur-md"
     >
       <div className="public-container flex h-[70px] items-center justify-between md:h-[90px]">
         <a
@@ -37,7 +40,7 @@ export default function PublicHeader() {
         >
           <span className="relative flex h-7 w-7 items-center justify-center rounded-full border border-foreground text-[10px] font-black">
             N
-            <span className="absolute -right-px -top-px h-2 w-2 rounded-full bg-brand" />
+            <span className="absolute -right-px -top-px h-2 w-2 rounded-full bg-[var(--lime)] ring-1 ring-[var(--ink)]" />
           </span>
           <span className="text-lg font-black">NorthFlow</span>
         </a>
@@ -57,9 +60,9 @@ export default function PublicHeader() {
         <div className="flex items-center gap-3">
           <a
             href="/start"
-            className="public-focus group hidden min-h-12 items-center gap-2 rounded-[7px] border border-foreground px-5 text-sm font-extrabold transition-colors hover:bg-foreground hover:text-background sm:inline-flex"
+            className="public-focus group hidden min-h-12 items-center gap-2 rounded-full bg-[var(--ink)] px-5 text-sm font-extrabold text-[var(--background)] transition-colors hover:bg-[var(--lime)] hover:text-[var(--ink)] sm:inline-flex"
           >
-            Start Your System
+            Book a free call
             <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
           </a>
           <button
@@ -95,12 +98,19 @@ export default function PublicHeader() {
                   <span className="text-xs text-muted">0{index + 1}</span>
                 </a>
               ))}
+              <div className="mt-5 flex flex-wrap gap-2">
+                {services.map((s) => (
+                  <a key={s.slug} href={`/${s.slug}`} onClick={() => setOpen(false)} className="public-focus rounded-full border border-border px-3 py-2 text-xs font-bold">
+                    {s.short}
+                  </a>
+                ))}
+              </div>
               <a
                 href="/start"
                 onClick={() => setOpen(false)}
-                className="public-focus mt-5 inline-flex min-h-12 items-center justify-center gap-2 rounded-[7px] bg-foreground px-5 text-sm font-extrabold text-background"
+                className="public-focus mt-5 inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[var(--ink)] px-5 text-sm font-extrabold text-[var(--background)]"
               >
-                Start Your System
+                Book a free call
                 <ArrowUpRight className="h-4 w-4" />
               </a>
             </nav>
@@ -108,5 +118,8 @@ export default function PublicHeader() {
         ) : null}
       </AnimatePresence>
     </motion.header>
+    {/* Outside the header: its backdrop-filter would trap position: fixed. */}
+    <CustomCursor />
+    </>
   );
 }
