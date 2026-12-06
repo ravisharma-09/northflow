@@ -14,7 +14,6 @@ export const whatsappHref = PHONE ? `https://wa.me/${PHONE}` : "";
 // NEXT_PUBLIC_SHOW_GROVER_CASE_STUDY=true in Vercel only after she says yes.
 export const SHOW_GROVER_CASE_STUDY = process.env.NEXT_PUBLIC_SHOW_GROVER_CASE_STUDY === "true";
 
-export const AREAS = ["Chandigarh", "Mohali", "Panchkula"];
 
 export type Service = {
   slug: string;
@@ -37,12 +36,12 @@ export const services: Service[] = [
     short: "Websites & local SEO",
     name: "Website development and local SEO",
     accent: "lime",
-    title: "Website Developer in Chandigarh | Websites & Local SEO",
+    title: "Website Development & Local SEO | Business Websites",
     description:
-      "NorthFlow designs and builds fast business websites in Chandigarh, Mohali and Panchkula, then sets up Google Business Profile, Search Console, GA4 and monthly local SEO.",
+      "NorthFlow designs and builds fast business websites for clients worldwide, then sets up Google Business Profile, Search Console, GA4 and monthly local SEO.",
     h1: "Websites that load fast and get found locally.",
     intro:
-      "We design, build and launch your business website, then do the search work most developers skip: Google Business Profile, Search Console, GA4 and ongoing local SEO for Chandigarh, Mohali, Panchkula and the rest of India.",
+      "We design, build and launch your business website, then do the search work most developers skip: Google Business Profile, Search Console, GA4 and ongoing local SEO wherever your customers are.",
     tags: ["Business sites", "Google Business Profile", "Search Console & GA4", "Monthly SEO"],
     blocks: [
       { title: "Design & build", items: ["Custom design, no page-builder templates", "Mobile-first and fast on 4G", "Service, location and FAQ pages", "Enquiry, call and WhatsApp actions"] },
@@ -54,7 +53,7 @@ export const services: Service[] = [
       ["How long does a business website take?", "Most business websites go live in 2 to 4 weeks, depending on the number of pages and how quickly content and approvals come in."],
       ["Do you set up Google Business Profile?", "Yes. We create or clean up the profile, choose categories, add services and service areas, and connect it to your website."],
       ["Will I be able to edit the site myself?", "Yes, if you want to. We can add simple editing for text and images, or handle updates for you on a monthly plan."],
-      ["Do you only work with businesses in Chandigarh?", "No. We are based in the Chandigarh tricity and work with clients across India and abroad, fully remotely when needed."],
+      ["Do you work with clients in other countries?", "Yes. We work fully remotely with clients anywhere in the world, with calls, written updates and a live preview link."],
       ["What does monthly SEO include?", "Search Console and GA4 review, fixes for technical issues, new or improved pages for the searches you want to win, and Google Business Profile updates."],
     ],
   },
@@ -63,9 +62,9 @@ export const services: Service[] = [
     short: "Custom web & mobile apps",
     name: "Custom web and mobile app development",
     accent: "orange",
-    title: "App Development Company in Mohali | Custom Web & Mobile Apps",
+    title: "Custom Web & Mobile App Development Company",
     description:
-      "Custom web and mobile apps from NorthFlow, serving Mohali, Chandigarh and India: backend, database, admin panels, booking systems, CRMs, dashboards, portals and automation.",
+      "Custom web and mobile apps from NorthFlow, for clients worldwide: backend, database, admin panels, booking systems, CRMs, dashboards, portals and automation.",
     h1: "Custom apps, built end to end.",
     intro:
       "Booking systems, CRMs, dashboards, client portals and full mobile apps, with the backend, database and admin panel included. We also automate the busywork around them: lead capture, follow-ups and reports.",
@@ -89,9 +88,9 @@ export const services: Service[] = [
     short: "AI solutions",
     name: "AI chatbot and automation development",
     accent: "ink",
-    title: "AI Chatbot Development India | Website & WhatsApp AI",
+    title: "AI Chatbot Development | Website & WhatsApp AI",
     description:
-      "AI chatbot development in India for websites and WhatsApp, plus document and workflow automation and AI features added to your existing apps. Based in Chandigarh.",
+      "AI chatbot development for websites and WhatsApp, plus document and workflow automation and AI features added to your existing apps, for businesses worldwide.",
     h1: "AI that answers, sorts and saves hours.",
     intro:
       "Chatbots for your website and WhatsApp that answer from your own information, document and workflow automation that removes copy-paste work, and AI features added to the apps you already run.",
@@ -117,7 +116,7 @@ export const services: Service[] = [
     accent: "lime",
     title: "Hire a Dedicated Developer | Project Takeover & Code Audits",
     description:
-      "Hire NorthFlow as your on-demand developer team: a monthly retainer, takeover of stuck projects, code audits, and speed and security fixes for websites and apps across India.",
+      "Hire NorthFlow as your on-demand developer team: a monthly retainer, takeover of stuck projects, code audits, and speed and security fixes for websites and apps, for clients worldwide.",
     h1: "Your developer team, on demand.",
     intro:
       "Need steady development without hiring, or a project another team left half done? We join on a monthly retainer, audit the code, fix what is slow or unsafe, and get the product shipped.",
@@ -142,7 +141,7 @@ export const getService = (slug: string) => services.find((s) => s.slug === slug
 
 export const homeFaqs: Array<[string, string]> = [
   ["What does NorthFlow do?", "We design, build and run websites, custom apps and AI tools for individuals and companies, and can act as your on-demand developer team."],
-  ["Where are you based?", "In the Chandigarh tricity, serving Chandigarh, Mohali and Panchkula in person and clients across India and abroad remotely."],
+  ["Where do you work?", "Remotely, with clients anywhere in the world. You get calls at a time that suits you and a live preview link throughout the project."],
   ["Can I start small?", "Yes. Many clients start with a website or one automation and add apps, dashboards or AI later."],
   ["Do you provide support after launch?", "Yes. Monthly plans cover updates, SEO, fixes and new features, or you can take full ownership of the code."],
   ["How do we get started?", "Book a free call. We will look at what you need, suggest the right first step and send a clear quote."],
@@ -166,10 +165,7 @@ export const organizationSchema = {
     "NorthFlow designs, builds and runs websites, custom web and mobile apps and AI tools for individuals and companies, and works as an on-demand developer team.",
   email: EMAIL,
   ...(PHONE ? { telephone: `+${PHONE}` } : {}),
-  areaServed: [
-    ...AREAS.map((name) => ({ "@type": "City", name })),
-    { "@type": "Country", name: "India" },
-  ],
+  areaServed: "Worldwide",
   knowsAbout: ["Website development", "Local SEO", "Web app development", "Mobile app development", "AI chatbots", "Workflow automation"],
   hasOfferCatalog: {
     "@type": "OfferCatalog",

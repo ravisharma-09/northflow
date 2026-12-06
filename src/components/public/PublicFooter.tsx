@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowUp, ArrowUpRight, Mail, MessageCircle, Phone } from "lucide-react";
-import { AREAS, EMAIL, PHONE, phoneHref, services, whatsappHref } from "@/lib/site";
+import { EMAIL, PHONE, phoneHref, services, whatsappHref } from "@/lib/site";
 import { Container } from "./Primitives";
 
 const columns = [
@@ -27,7 +27,7 @@ export default function PublicFooter() {
         <div className="grid gap-14 lg:grid-cols-[1.15fr_1fr]">
           <div>
             <p className="text-sm font-medium leading-7 opacity-70">
-              Web, app & AI development for {AREAS.join(", ")} and clients across India.
+              Web, app & AI development for clients worldwide.
             </p>
             <div className="mt-8 grid gap-3 text-sm font-black">
               <a href={`mailto:${EMAIL}`} className="public-focus inline-flex items-center gap-2 hover:text-[var(--lime)]">

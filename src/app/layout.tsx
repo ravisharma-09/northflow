@@ -25,23 +25,23 @@ const cormorantGaramond = Cormorant_Garamond({
   display: "swap",
 });
 
-const title = "NorthFlow | Website, App & AI Development in Chandigarh";
+const title = "NorthFlow | Website, App & AI Development Studio";
 const description =
-  "NorthFlow designs, builds and runs websites, custom web and mobile apps and AI chatbots for individuals and companies in Chandigarh, Mohali, Panchkula and across India.";
+  "NorthFlow designs, builds and runs websites, custom web and mobile apps and AI chatbots for individuals and companies worldwide.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: { default: title, template: "%s | NorthFlow" },
   description,
   keywords: [
-    "website developer Chandigarh",
-    "app development company Mohali",
-    "AI chatbot development India",
-    "web development Panchkula",
-    "local SEO Chandigarh",
+    "website development company",
+    "app development company",
+    "AI chatbot development",
+    "custom web app development",
+    "local SEO services",
     "WhatsApp chatbot",
     "custom CRM development",
-    "hire dedicated developer India",
+    "hire dedicated developer",
   ],
   authors: [{ name: "NorthFlow", url: SITE_URL }],
   creator: "NorthFlow",

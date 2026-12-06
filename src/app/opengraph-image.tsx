@@ -5,5 +5,5 @@ export const contentType = "image/png";
 export const alt = "NorthFlow — websites, apps & AI tools, built end to end";
 
 export default function Image() {
-  return ogImage("Websites, apps & AI tools, built end to end.", "Chandigarh · India", "lime");
+  return ogImage("Websites, apps & AI tools, built end to end.", "Web · App · AI studio", "lime");
 }

@@ -12,7 +12,7 @@ import { SHOW_GROVER_CASE_STUDY } from "@/lib/site";
 export const metadata: Metadata = {
   title: "Case Study: Dr. Namita Grover — Website & Local SEO",
   description:
-    "How NorthFlow rebuilt drnamitagrover.com for a Chandigarh gynaecologist and set up technical SEO, Google Business Profile and GA4.",
+    "How NorthFlow rebuilt drnamitagrover.com for a gynaecologist and set up technical SEO, Google Business Profile and GA4.",
   alternates: { canonical: "/work/dr-namita-grover" },
 };
 
@@ -31,10 +31,10 @@ export default function GroverCaseStudy() {
       <main>
         <section className="border-b border-border pb-16 pt-14 md:pb-24">
           <Container>
-            <p className="public-eyebrow text-muted">Case study · Healthcare · Chandigarh</p>
+            <p className="public-eyebrow text-muted">Case study · Healthcare</p>
             <SplitText as="h1" mode="load" text="Dr. Namita Grover" className="display mt-6 text-[clamp(3.4rem,9vw,8.5rem)]" />
             <p className="mt-8 max-w-2xl text-base font-medium leading-8 text-muted md:text-lg">
-              A gynaecologist in Chandigarh needed a modern website patients could find on Google and use easily on a phone.
+              A gynaecologist needed a modern website patients could find on Google and use easily on a phone.
               We rebuilt the site and set up the search and tracking foundations around it.
             </p>
             <a

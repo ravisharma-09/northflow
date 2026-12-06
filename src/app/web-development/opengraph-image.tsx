@@ -7,5 +7,5 @@ export const alt = getService("web-development").title;
 
 export default function Image() {
   const s = getService("web-development");
-  return ogImage(s.h1, "Chandigarh · Mohali · Panchkula", s.accent);
+  return ogImage(s.h1, "Websites & local SEO", s.accent);
 }

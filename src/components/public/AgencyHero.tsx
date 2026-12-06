@@ -10,7 +10,7 @@ export default function AgencyHero() {
     <section className="relative overflow-hidden border-b border-border pb-14 pt-10 md:pb-20 md:pt-14">
       <Container className="grid items-center gap-6 lg:grid-cols-[1.3fr_0.7fr] lg:gap-0">
         <div className="relative z-10">
-          <p className="public-eyebrow text-muted">Web · App · AI studio — Chandigarh, Mohali, Panchkula</p>
+          <p className="public-eyebrow text-muted">Web · App · AI studio — working worldwide</p>
           <SplitText
             as="h1"
             mode="load"

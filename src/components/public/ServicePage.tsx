@@ -50,7 +50,7 @@ export default function ServicePage({ slug }: { slug: string }) {
       description: s.description,
       url: `${SITE_URL}/${slug}`,
       provider: { "@id": `${SITE_URL}/#org` },
-      areaServed: ["Chandigarh", "Mohali", "Panchkula", "India"],
+      areaServed: "Worldwide",
     },
     faqSchema(s.faqs),
     {
