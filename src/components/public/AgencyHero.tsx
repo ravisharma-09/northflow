@@ -20,10 +20,11 @@ export default function AgencyHero() {
           />
         </div>
 
-        <div aria-hidden="true" className="relative mx-auto flex select-none items-center justify-center leading-none">
-          <span className="display type-n-outline absolute translate-x-[4%] translate-y-[4%] text-[clamp(14rem,30vw,30rem)]">N</span>
-          <span className="display type-n relative text-[clamp(14rem,30vw,30rem)]">N</span>
-          <span className="absolute -right-[7%] top-[6%] h-[10%] w-[10%] rounded-full bg-[var(--lime)] ring-1 ring-[var(--ink)]" />
+        <div aria-hidden="true" className="display relative mx-auto select-none text-[clamp(14rem,30vw,30rem)] leading-none text-[var(--ink)]">
+          <span className="relative inline-block">
+            N
+            <span className="absolute -right-[0.2em] top-[0.06em] h-[0.15em] w-[0.15em] rounded-full bg-[var(--lime)]" />
+          </span>
         </div>
 
         <div className="relative z-10 grid gap-8 lg:col-span-2 lg:mt-12 lg:grid-cols-[1fr_auto] lg:items-end">

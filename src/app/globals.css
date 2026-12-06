@@ -292,25 +292,6 @@ html {
   }
 }
 
-/* Hero: a giant type N filled with a slowly drifting ink → orange → lime gradient. */
-.type-n {
-  background: linear-gradient(120deg, var(--ink) 0%, var(--ink) 28%, var(--orange) 50%, var(--lime) 62%, var(--orange) 74%, var(--ink) 100%);
-  background-size: 300% 300%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  animation: type-n-drift 9s ease-in-out infinite alternate;
-}
-.type-n-outline {
-  color: transparent;
-  -webkit-text-stroke: 1.5px var(--ink);
-  opacity: 0.18;
-}
-@keyframes type-n-drift {
-  from { background-position: 0% 50%; }
-  to { background-position: 100% 50%; }
-}
-
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto !important;
