@@ -12,11 +12,15 @@ const vertex = /* glsl */ `
   attribute vec3 color;
   attribute float size;
   uniform float uScale;
+  uniform vec3 uMouse;
+  uniform float uRadius;
   varying vec3 vColor;
   void main() {
-    vColor = color;
+    // Dots near the cursor swell and flash lime.
+    float k = 1.0 - smoothstep(0.0, uRadius, distance(position.xy, uMouse.xy));
+    vColor = mix(color, vec3(0.72, 0.94, 0.0), k * 0.85);
     vec4 mv = modelViewMatrix * vec4(position, 1.0);
-    gl_PointSize = size * uScale / -mv.z;
+    gl_PointSize = size * uScale * (1.0 + k * 1.6) / -mv.z;
     gl_Position = projectionMatrix * mv;
   }
 `;
@@ -30,8 +34,8 @@ const fragment = /* glsl */ `
 `;
 
 /**
- * The NorthFlow "N" built from thousands of dots. They fly in and assemble on load,
- * scatter away from the cursor like a magnet and spring back. Plain three.js, loaded lazily.
+ * The NorthFlow "N" built from thousands of dots, held still. They fly in and assemble on load,
+ * then swirl and blast away from the cursor (harder the faster it moves) and wobble back. Plain three.js, loaded lazily.
  */
 export default function HeroObject() {
   const host = useRef<HTMLDivElement>(null);
@@ -66,8 +70,8 @@ export default function HeroObject() {
     const ballGeo = new THREE.SphereGeometry(0.26, 24, 24);
     ballGeo.translate(1.45, 1.5, 0);
 
-    const nCount = small ? 5000 : 9500;
-    const ballCount = small ? 260 : 520;
+    const nCount = small ? 9000 : 18000;
+    const ballCount = small ? 400 : 800;
     const dustCount = small ? 140 : 320;
     const count = nCount + ballCount + dustCount;
 
@@ -93,7 +97,7 @@ export default function HeroObject() {
     fill(nGeo, 0, nCount, (i) => {
       const t = THREE.MathUtils.clamp((home[i * 3] + home[i * 3 + 1]) / 4.6 + 0.5, 0, 1);
       return Math.random() < 0.05 ? c.copy(LIME) : c.copy(Math.random() < t * 0.9 ? ORANGE : INK);
-    }, () => 0.04 + Math.random() * 0.035);
+    }, () => 0.03 + Math.random() * 0.03);
     fill(ballGeo, nCount, nCount + ballCount, () => c.copy(LIME).lerp(ORANGE, Math.random() * 0.15), () => 0.05);
     for (let i = nCount + ballCount; i < count; i++) {
       p.randomDirection().multiplyScalar(2 + Math.random() * 0.9).toArray(home, i * 3);
@@ -120,7 +124,7 @@ export default function HeroObject() {
     const material = new THREE.ShaderMaterial({
       vertexShader: vertex,
       fragmentShader: fragment,
-      uniforms: { uScale: { value: 1 } },
+      uniforms: { uScale: { value: 1 }, uMouse: { value: new THREE.Vector3(99, 99, 0) }, uRadius: { value: 1.1 } },
       transparent: true,
       depthWrite: false,
     });
@@ -146,14 +150,11 @@ export default function HeroObject() {
     const plane = new THREE.Plane();
     const normal = new THREE.Vector3();
     const mouse = new THREE.Vector3(99, 99, 0);
-    const tilt = { x: 0, y: 0 };
     let pointerIn = false;
     const section = el.closest("section") ?? el;
     const onMove = (e: PointerEvent) => {
       const r = el.getBoundingClientRect();
       ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
-      tilt.x = (e.clientX / innerWidth) * 2 - 1;
-      tilt.y = (e.clientY / innerHeight) * 2 - 1;
       pointerIn = true;
     };
     const onLeave = () => (pointerIn = false);
@@ -164,7 +165,8 @@ export default function HeroObject() {
     const io = new IntersectionObserver(([e]) => (visible = e.isIntersecting));
     io.observe(el);
 
-    const R = 0.75; // cursor influence radius, in N units
+    const R = 1.1; // cursor influence radius, in N units
+    const last = new THREE.Vector3(99, 99, 0);
     const step = (t: number) => {
       mouse.set(99, 99, 0);
       if (pointerIn) {
@@ -174,40 +176,35 @@ export default function HeroObject() {
         else mouse.set(99, 99, 0);
       }
 
-      const cs = Math.cos(t * 0.15), sn = Math.sin(t * 0.15);
+      material.uniforms.uMouse.value.copy(mouse);
+      // Faster cursor = bigger blast.
+      const speed = mouse.x > 50 || last.x > 50 ? 0 : Math.min(mouse.distanceTo(last) * 6, 2.5);
+      last.copy(mouse);
+      const power = 0.16 + speed * 0.12;
       for (let i = 0; i < count; i++) {
         const k = i * 3;
-        let hx = home[k], hz = home[k + 2];
-        if (i >= nCount + ballCount) {
-          // Dust slowly orbits.
-          hx = home[k] * cs - home[k + 2] * sn;
-          hz = home[k] * sn + home[k + 2] * cs;
-        }
         const w = Math.sin(t * 1.4 + phase[i]) * 0.015;
-        const tx = hx + w, ty = home[k + 1] + w, tz = hz;
+        const tx = home[k] + w, ty = home[k + 1] + w, tz = home[k + 2];
 
         const dx = pos[k] - mouse.x, dy = pos[k + 1] - mouse.y;
         const d2 = dx * dx + dy * dy;
         if (d2 < R * R) {
           const d = Math.sqrt(d2) + 1e-4;
-          const f = (1 - d / R) ** 2 * 0.09;
-          vel[k] += (dx / d) * f;
-          vel[k + 1] += (dy / d) * f;
-          vel[k + 2] += (phase[i] > Math.PI ? 1 : -1) * f * 0.8;
+          const f = (1 - d / R) ** 2 * power;
+          // Push out plus a swirl around the cursor, and fling dots toward/away from the camera.
+          vel[k] += (dx / d) * f - (dy / d) * f * 0.7;
+          vel[k + 1] += (dy / d) * f + (dx / d) * f * 0.7;
+          vel[k + 2] += (phase[i] > Math.PI ? 1 : -1) * f * 1.6;
         }
-        // Spring home with damping: a jelly-like return.
-        vel[k] = (vel[k] + (tx - pos[k]) * 0.035) * 0.88;
-        vel[k + 1] = (vel[k + 1] + (ty - pos[k + 1]) * 0.035) * 0.88;
-        vel[k + 2] = (vel[k + 2] + (tz - pos[k + 2]) * 0.035) * 0.88;
+        // Loose spring with light damping: a wobbly, elastic return.
+        vel[k] = (vel[k] + (tx - pos[k]) * 0.022) * 0.9;
+        vel[k + 1] = (vel[k + 1] + (ty - pos[k + 1]) * 0.022) * 0.9;
+        vel[k + 2] = (vel[k + 2] + (tz - pos[k + 2]) * 0.022) * 0.9;
         pos[k] += vel[k];
         pos[k + 1] += vel[k + 1];
         pos[k + 2] += vel[k + 2];
       }
       posAttr.needsUpdate = true;
-
-      group.rotation.y += (tilt.x * 0.45 + Math.sin(t * 0.5) * 0.18 - group.rotation.y) * 0.05;
-      group.rotation.x += (tilt.y * 0.3 - group.rotation.x) * 0.05;
-      group.position.y = Math.sin(t * 0.9) * 0.06;
     };
 
     let raf = 0;
