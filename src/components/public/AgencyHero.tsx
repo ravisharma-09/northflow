@@ -1,13 +1,9 @@
 "use client";
 
-import dynamic from "next/dynamic";
 import { ArrowDownRight, ArrowUpRight } from "lucide-react";
 import { services } from "@/lib/site";
 import { Container } from "./Primitives";
 import { Magnetic, SplitText } from "./Motion";
-
-// three.js loads after hydration, in its own chunk; the fixed-size box below means no layout shift.
-const HeroObject = dynamic(() => import("./HeroObject"), { ssr: false });
 
 export default function AgencyHero() {
   return (
@@ -24,9 +20,10 @@ export default function AgencyHero() {
           />
         </div>
 
-        <div className="group relative mx-auto aspect-square w-full max-w-[240px] sm:max-w-[380px] lg:max-w-none">
-          <span aria-hidden="true" className="display absolute inset-0 flex items-center justify-center text-[clamp(10rem,22vw,20rem)] text-[var(--orange)] transition-opacity duration-700 group-data-[ready]:opacity-0">N</span>
-          <HeroObject />
+        <div aria-hidden="true" className="relative mx-auto flex select-none items-center justify-center leading-none">
+          <span className="display type-n-outline absolute translate-x-[4%] translate-y-[4%] text-[clamp(14rem,30vw,30rem)]">N</span>
+          <span className="display type-n relative text-[clamp(14rem,30vw,30rem)]">N</span>
+          <span className="absolute -right-[7%] top-[6%] h-[10%] w-[10%] rounded-full bg-[var(--lime)] ring-1 ring-[var(--ink)]" />
         </div>
 
         <div className="relative z-10 grid gap-8 lg:col-span-2 lg:mt-12 lg:grid-cols-[1fr_auto] lg:items-end">
