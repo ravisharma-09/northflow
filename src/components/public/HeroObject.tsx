@@ -7,7 +7,7 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
 const ORANGE = new THREE.Color("#ff4d00");
 const LIME = new THREE.Color("#c8ff2e");
 
-/** Faceted liquid blob that leans toward the cursor and floods lime when the pointer is over the hero. Plain three.js, loaded lazily. */
+/** 3D NorthFlow "N" that leans toward the cursor and floods lime when the pointer is over the hero. Plain three.js, loaded lazily. */
 export default function HeroObject() {
   const host = useRef<HTMLDivElement>(null);
 
@@ -26,37 +26,39 @@ export default function HeroObject() {
     const pmrem = new THREE.PMREMGenerator(renderer);
     scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
     const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 50);
-    camera.position.z = 6.8;
+    camera.position.z = 7.4;
 
-    const uniforms = { uTime: { value: 0 }, uAmp: { value: 0.18 } };
     const material = new THREE.MeshPhysicalMaterial({
       color: ORANGE.clone(),
-      roughness: 0.22,
-      metalness: 0.1,
+      roughness: 0.25,
+      metalness: 0.15,
       clearcoat: 1,
-      clearcoatRoughness: 0.15,
-      flatShading: true,
+      clearcoatRoughness: 0.1,
     });
-    material.onBeforeCompile = (shader) => {
-      Object.assign(shader.uniforms, uniforms);
-      shader.vertexShader =
-        "uniform float uTime;\nuniform float uAmp;\n" +
-        shader.vertexShader.replace(
-          "#include <begin_vertex>",
-          `vec3 transformed = position;
-           float d = sin(position.x * 2.1 + uTime) * sin(position.y * 2.5 + uTime * 1.3) * sin(position.z * 1.9 + uTime * 0.7);
-           transformed += normal * d * uAmp;`
-        );
-    };
-    const blob = new THREE.Mesh(new THREE.IcosahedronGeometry(1.35, small ? 10 : 18), material);
-    scene.add(blob);
 
-    const ring = new THREE.Mesh(
-      new THREE.TorusGeometry(1.75, 0.03, 12, 160),
-      new THREE.MeshStandardMaterial({ color: "#0e0e0c", roughness: 0.4 })
-    );
-    ring.rotation.x = 1.15;
-    scene.add(ring);
+    // The NorthFlow "N" as one outline, extruded and bevelled.
+    const outline = [
+      [-1.1, -1.2], [-1.1, 1.2], [-0.45, 1.2], [0.5, -0.25], [0.5, 1.2],
+      [1.1, 1.2], [1.1, -1.2], [0.45, -1.2], [-0.5, 0.25], [-0.5, -1.2],
+    ];
+    const shape = new THREE.Shape(outline.map(([x, y]) => new THREE.Vector2(x, y)));
+    const nGeo = new THREE.ExtrudeGeometry(shape, {
+      depth: 0.6,
+      bevelEnabled: true,
+      bevelThickness: 0.12,
+      bevelSize: 0.08,
+      bevelSegments: small ? 3 : 6,
+    });
+    nGeo.center();
+    const logo = new THREE.Group();
+    logo.add(new THREE.Mesh(nGeo, material));
+
+    // The lime dot from the logo, top-right.
+    const dotMat = new THREE.MeshPhysicalMaterial({ color: LIME.clone(), roughness: 0.2, clearcoat: 1 });
+    const dot = new THREE.Mesh(new THREE.SphereGeometry(0.26, 32, 32), dotMat);
+    dot.position.set(1.45, 1.5, 0);
+    logo.add(dot);
+    scene.add(logo);
 
     scene.add(new THREE.AmbientLight("#ffffff", 0.6));
     const key = new THREE.DirectionalLight("#fff3e0", 2.2);
@@ -70,7 +72,7 @@ export default function HeroObject() {
       const { width, height } = el.getBoundingClientRect();
       renderer.setSize(width, height, false);
       camera.aspect = width / Math.max(height, 1);
-      camera.position.z = camera.aspect < 0.9 ? 7.8 : 6.8;
+      camera.position.z = camera.aspect < 0.9 ? 8.2 : 7.4;
       camera.updateProjectionMatrix();
     };
     const ro = new ResizeObserver(resize);
@@ -102,14 +104,13 @@ export default function HeroObject() {
       if (!visible || document.hidden) return;
       const t = clock.getElapsedTime();
       hover += (target.hover - hover) * 0.06;
-      uniforms.uTime.value = t * 0.9;
-      uniforms.uAmp.value = 0.16 + hover * 0.16;
       material.color.copy(ORANGE).lerp(LIME, hover);
-      blob.rotation.y += 0.004 + hover * 0.006;
-      blob.rotation.x += (target.y * 0.6 - blob.rotation.x) * 0.05;
-      blob.position.x += (target.x * 0.35 - blob.position.x) * 0.05;
-      ring.rotation.z = t * 0.25;
-      ring.rotation.y += (target.x * 0.5 - ring.rotation.y) * 0.05;
+      dotMat.color.copy(LIME).lerp(ORANGE, hover);
+      // Lean toward the cursor, with a slow idle sway and float.
+      logo.rotation.y += (target.x * 0.7 + Math.sin(t * 0.6) * 0.25 - logo.rotation.y) * 0.06;
+      logo.rotation.x += (target.y * 0.45 - logo.rotation.x) * 0.06;
+      logo.position.y = Math.sin(t * 1.1) * 0.08;
+      dot.position.y = 1.5 + Math.sin(t * 2.2) * 0.1;
       renderer.render(scene, camera);
     };
     if (reduce) renderer.render(scene, camera);

@@ -25,7 +25,7 @@ export default function AgencyHero() {
         </div>
 
         <div className="group relative mx-auto aspect-square w-full max-w-[240px] sm:max-w-[380px] lg:max-w-none">
-          <div className="absolute inset-[14%] rounded-full bg-[radial-gradient(circle_at_35%_30%,#ff8a4d,var(--orange)_55%,#b93800)] opacity-90 blur-[2px] transition-opacity duration-700 group-data-[ready]:opacity-0" />
+          <span aria-hidden="true" className="display absolute inset-0 flex items-center justify-center text-[clamp(10rem,22vw,20rem)] text-[var(--orange)] transition-opacity duration-700 group-data-[ready]:opacity-0">N</span>
           <HeroObject />
         </div>
 
