@@ -14,7 +14,7 @@ export default function ServiceList() {
 
   // Card follows the cursor (fine pointers only; it is hidden below lg).
   const follow = (e: React.PointerEvent) => {
-    card.current?.style.setProperty("transform", `translate3d(${e.clientX + 24}px, ${e.clientY - 120}px, 0)`);
+    card.current?.style.setProperty("transform", `translate3d(${e.clientX + 28}px, ${e.clientY - 190}px, 0)`);
   };
 
   const current = services[active];

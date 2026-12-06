@@ -24,12 +24,12 @@ export default function AgencyHero() {
           />
         </div>
 
-        <div className="group relative mx-auto aspect-square w-full max-w-[300px] sm:max-w-[380px] lg:max-w-none">
+        <div className="group relative mx-auto aspect-square w-full max-w-[240px] sm:max-w-[380px] lg:max-w-none">
           <div className="absolute inset-[14%] rounded-full bg-[radial-gradient(circle_at_35%_30%,#ff8a4d,var(--orange)_55%,#b93800)] opacity-90 blur-[2px] transition-opacity duration-700 group-data-[ready]:opacity-0" />
           <HeroObject />
         </div>
 
-        <div className="relative z-10 grid gap-8 lg:col-span-2 lg:grid-cols-[1fr_auto] lg:items-end">
+        <div className="relative z-10 grid gap-8 lg:col-span-2 lg:mt-12 lg:grid-cols-[1fr_auto] lg:items-end">
           <p className="max-w-2xl text-base font-medium leading-8 text-muted md:text-lg">
             NorthFlow designs, builds and runs websites, custom apps and AI tools for individuals and companies — and
             can be your on-demand developer team when you need one.

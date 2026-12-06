@@ -26,7 +26,7 @@ export default function HeroObject() {
     const pmrem = new THREE.PMREMGenerator(renderer);
     scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
     const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 50);
-    camera.position.z = 6.2;
+    camera.position.z = 6.8;
 
     const uniforms = { uTime: { value: 0 }, uAmp: { value: 0.18 } };
     const material = new THREE.MeshPhysicalMaterial({
@@ -52,7 +52,7 @@ export default function HeroObject() {
     scene.add(blob);
 
     const ring = new THREE.Mesh(
-      new THREE.TorusGeometry(2.05, 0.035, 12, 160),
+      new THREE.TorusGeometry(1.75, 0.03, 12, 160),
       new THREE.MeshStandardMaterial({ color: "#0e0e0c", roughness: 0.4 })
     );
     ring.rotation.x = 1.15;
@@ -70,7 +70,7 @@ export default function HeroObject() {
       const { width, height } = el.getBoundingClientRect();
       renderer.setSize(width, height, false);
       camera.aspect = width / Math.max(height, 1);
-      camera.position.z = camera.aspect < 0.9 ? 7.4 : 6.2;
+      camera.position.z = camera.aspect < 0.9 ? 7.8 : 6.8;
       camera.updateProjectionMatrix();
     };
     const ro = new ResizeObserver(resize);

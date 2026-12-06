@@ -60,7 +60,7 @@ export function SectionHeading({
   return (
     <div className={cx("max-w-[760px]", className)}>
       <Eyebrow className="text-muted">{eyebrow}</Eyebrow>
-      <h2 className="mt-7 text-[clamp(2.8rem,5.2vw,4.8rem)] font-black leading-[0.96] text-foreground">
+      <h2 className="display mt-7 text-[clamp(2.8rem,5.2vw,4.8rem)] text-foreground">
         {title}
       </h2>
       {description ? (

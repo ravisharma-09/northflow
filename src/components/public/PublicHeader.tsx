@@ -29,7 +29,7 @@ export default function PublicHeader() {
       initial={reduceMotion ? false : { opacity: 0, y: -12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.46, ease: [0.16, 1, 0.3, 1] }}
-      className="public-site sticky top-0 z-50 border-b border-border bg-[var(--glass-bg)] backdrop-blur-md"
+      className="sticky top-0 z-50 border-b border-border bg-[var(--glass-bg)] backdrop-blur-md"
     >
       <div className="public-container flex h-[70px] items-center justify-between md:h-[90px]">
         <a

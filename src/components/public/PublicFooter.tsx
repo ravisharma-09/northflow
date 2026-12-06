@@ -22,7 +22,7 @@ const columns = [
 
 export default function PublicFooter() {
   return (
-    <footer className="public-site overflow-hidden bg-[var(--ink)] pt-16 text-[var(--background)] md:pt-24">
+    <footer className="overflow-hidden bg-[var(--ink)] pt-16 text-[var(--background)] md:pt-24">
       <Container>
         <div className="grid gap-14 lg:grid-cols-[1.15fr_1fr]">
           <div>
@@ -69,7 +69,7 @@ export default function PublicFooter() {
         </div>
       </Container>
 
-      <p aria-hidden="true" className="display mt-16 select-none whitespace-nowrap text-center text-[23vw] leading-[0.78] text-[var(--lime)]">
+      <p aria-hidden="true" className="display mt-16 select-none whitespace-nowrap text-center text-[19.5vw] leading-[0.78] text-[var(--lime)]">
         NorthFlow
       </p>
 
