@@ -16,7 +16,7 @@ export default function CustomCursor() {
   const orbY = useSpring(mouseY, springConfig);
 
   useEffect(() => {
-    setMounted(matchMedia('(pointer: fine) and (prefers-reduced-motion: no-preference)').matches);
+    setMounted(true);
 
     const handleMouseMove = (e: MouseEvent) => {
       mouseX.set(e.clientX);
@@ -59,7 +59,7 @@ export default function CustomCursor() {
         }}
         animate={{
           scale: hovered ? 1.5 : 1,
-          backgroundColor: hovered ? '#ff4d00' : '#0e0e0c',
+          backgroundColor: hovered ? '#FFFFFF' : '#34D279',
         }}
         transition={{ duration: 0.2 }}
       />
@@ -72,9 +72,9 @@ export default function CustomCursor() {
           y: orbY,
         }}
         animate={{
-          scale: hovered ? 1.6 : 1,
-          borderColor: hovered ? 'rgba(14, 14, 12, 0.9)' : 'rgba(14, 14, 12, 0.35)',
-          backgroundColor: hovered ? 'rgba(200, 255, 46, 0.45)' : 'rgba(200, 255, 46, 0)',
+          scale: hovered ? 1.3 : 1,
+          borderColor: hovered ? 'rgba(255, 255, 255, 0.4)' : 'rgba(52, 210, 121, 0.35)',
+          backgroundColor: hovered ? 'rgba(255, 255, 255, 0.05)' : 'rgba(52, 210, 121, 0.03)',
         }}
         transition={{ duration: 0.2 }}
       />

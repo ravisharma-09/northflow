@@ -3,7 +3,6 @@
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowUpRight, Menu, X } from "lucide-react";
 import { useEffect, useState } from "react";
-import CustomCursor from "@/components/CustomCursor";
 import { services } from "@/lib/site";
 
 const links = [
@@ -24,7 +23,6 @@ export default function PublicHeader() {
   }, [open]);
 
   return (
-    <>
     <motion.header
       initial={reduceMotion ? false : { opacity: 0, y: -12 }}
       animate={{ opacity: 1, y: 0 }}
@@ -118,8 +116,5 @@ export default function PublicHeader() {
         ) : null}
       </AnimatePresence>
     </motion.header>
-    {/* Outside the header: its backdrop-filter would trap position: fixed. */}
-    <CustomCursor />
-    </>
   );
 }

@@ -2,12 +2,37 @@
 
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
-import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import { MeshSurfaceSampler } from "three/examples/jsm/math/MeshSurfaceSampler.js";
 
+const INK = new THREE.Color("#0e0e0c");
 const ORANGE = new THREE.Color("#ff4d00");
-const LIME = new THREE.Color("#c8ff2e");
+const LIME = new THREE.Color("#b8f000");
 
-/** 3D NorthFlow "N" that leans toward the cursor and floods lime when the pointer is over the hero. Plain three.js, loaded lazily. */
+const vertex = /* glsl */ `
+  attribute vec3 color;
+  attribute float size;
+  uniform float uScale;
+  varying vec3 vColor;
+  void main() {
+    vColor = color;
+    vec4 mv = modelViewMatrix * vec4(position, 1.0);
+    gl_PointSize = size * uScale / -mv.z;
+    gl_Position = projectionMatrix * mv;
+  }
+`;
+const fragment = /* glsl */ `
+  varying vec3 vColor;
+  void main() {
+    float d = length(gl_PointCoord - 0.5);
+    if (d > 0.5) discard;
+    gl_FragColor = vec4(vColor, smoothstep(0.5, 0.35, d));
+  }
+`;
+
+/**
+ * The NorthFlow "N" built from thousands of dots. They fly in and assemble on load,
+ * scatter away from the cursor like a magnet and spring back. Plain three.js, loaded lazily.
+ */
 export default function HeroObject() {
   const host = useRef<HTMLDivElement>(null);
 
@@ -17,100 +42,180 @@ export default function HeroObject() {
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const small = innerWidth < 768;
 
-    const renderer = new THREE.WebGLRenderer({ antialias: !small, alpha: true, powerPreference: "low-power" });
+    const renderer = new THREE.WebGLRenderer({ antialias: false, alpha: true, powerPreference: "low-power" });
     renderer.setPixelRatio(Math.min(devicePixelRatio, small ? 1.5 : 2));
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
     el.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    const pmrem = new THREE.PMREMGenerator(renderer);
-    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
     const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 50);
-    camera.position.z = 7.4;
+    camera.position.z = 7.6;
 
-    const material = new THREE.MeshPhysicalMaterial({
-      color: ORANGE.clone(),
-      roughness: 0.25,
-      metalness: 0.15,
-      clearcoat: 1,
-      clearcoatRoughness: 0.1,
-    });
-
-    // The NorthFlow "N" as one outline, extruded and bevelled.
+    // Sample dots across the surface of an extruded N, plus the logo's dot and loose "dust".
     const outline = [
       [-1.1, -1.2], [-1.1, 1.2], [-0.45, 1.2], [0.5, -0.25], [0.5, 1.2],
       [1.1, 1.2], [1.1, -1.2], [0.45, -1.2], [-0.5, 0.25], [-0.5, -1.2],
     ];
-    const shape = new THREE.Shape(outline.map(([x, y]) => new THREE.Vector2(x, y)));
-    const nGeo = new THREE.ExtrudeGeometry(shape, {
-      depth: 0.6,
+    const nGeo = new THREE.ExtrudeGeometry(new THREE.Shape(outline.map(([x, y]) => new THREE.Vector2(x, y))), {
+      depth: 0.55,
       bevelEnabled: true,
-      bevelThickness: 0.12,
-      bevelSize: 0.08,
-      bevelSegments: small ? 3 : 6,
+      bevelThickness: 0.08,
+      bevelSize: 0.06,
+      bevelSegments: 2,
     });
     nGeo.center();
-    const logo = new THREE.Group();
-    logo.add(new THREE.Mesh(nGeo, material));
+    const ballGeo = new THREE.SphereGeometry(0.26, 24, 24);
+    ballGeo.translate(1.45, 1.5, 0);
 
-    // The lime dot from the logo, top-right.
-    const dotMat = new THREE.MeshPhysicalMaterial({ color: LIME.clone(), roughness: 0.2, clearcoat: 1 });
-    const dot = new THREE.Mesh(new THREE.SphereGeometry(0.26, 32, 32), dotMat);
-    dot.position.set(1.45, 1.5, 0);
-    logo.add(dot);
-    scene.add(logo);
+    const nCount = small ? 5000 : 9500;
+    const ballCount = small ? 260 : 520;
+    const dustCount = small ? 140 : 320;
+    const count = nCount + ballCount + dustCount;
 
-    scene.add(new THREE.AmbientLight("#ffffff", 0.6));
-    const key = new THREE.DirectionalLight("#fff3e0", 2.2);
-    key.position.set(3, 4, 5);
-    scene.add(key);
-    const rim = new THREE.DirectionalLight("#c8ff2e", 1.6);
-    rim.position.set(-4, -2, -3);
-    scene.add(rim);
+    const home = new Float32Array(count * 3);
+    const pos = new Float32Array(count * 3);
+    const vel = new Float32Array(count * 3);
+    const colors = new Float32Array(count * 3);
+    const sizes = new Float32Array(count);
+    const phase = new Float32Array(count);
+
+    const p = new THREE.Vector3();
+    const c = new THREE.Color();
+    const fill = (geo: THREE.BufferGeometry, from: number, to: number, paint: (i: number) => THREE.Color, size: () => number) => {
+      const sampler = new MeshSurfaceSampler(new THREE.Mesh(geo)).build();
+      for (let i = from; i < to; i++) {
+        sampler.sample(p);
+        p.toArray(home, i * 3);
+        paint(i).toArray(colors, i * 3);
+        sizes[i] = size();
+      }
+    };
+    // Pure ink and orange dots, dithered into a bottom-left → top-right gradient, with lime sparks.
+    fill(nGeo, 0, nCount, (i) => {
+      const t = THREE.MathUtils.clamp((home[i * 3] + home[i * 3 + 1]) / 4.6 + 0.5, 0, 1);
+      return Math.random() < 0.05 ? c.copy(LIME) : c.copy(Math.random() < t * 0.9 ? ORANGE : INK);
+    }, () => 0.04 + Math.random() * 0.035);
+    fill(ballGeo, nCount, nCount + ballCount, () => c.copy(LIME).lerp(ORANGE, Math.random() * 0.15), () => 0.05);
+    for (let i = nCount + ballCount; i < count; i++) {
+      p.randomDirection().multiplyScalar(2 + Math.random() * 0.9).toArray(home, i * 3);
+      (Math.random() < 0.5 ? ORANGE : INK).toArray(colors, i * 3);
+      sizes[i] = 0.025 + Math.random() * 0.03;
+    }
+    for (let i = 0; i < count; i++) {
+      phase[i] = Math.random() * Math.PI * 2;
+      // Start scattered far out, so the N assembles itself on load.
+      const r = reduce ? 0 : 4 + Math.random() * 5;
+      p.randomDirection().multiplyScalar(r);
+      pos[i * 3] = home[i * 3] + p.x;
+      pos[i * 3 + 1] = home[i * 3 + 1] + p.y;
+      pos[i * 3 + 2] = home[i * 3 + 2] + p.z;
+    }
+    nGeo.dispose();
+    ballGeo.dispose();
+
+    const geometry = new THREE.BufferGeometry();
+    const posAttr = new THREE.BufferAttribute(pos, 3).setUsage(THREE.DynamicDrawUsage);
+    geometry.setAttribute("position", posAttr);
+    geometry.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+    geometry.setAttribute("size", new THREE.BufferAttribute(sizes, 1));
+    const material = new THREE.ShaderMaterial({
+      vertexShader: vertex,
+      fragmentShader: fragment,
+      uniforms: { uScale: { value: 1 } },
+      transparent: true,
+      depthWrite: false,
+    });
+    const group = new THREE.Group();
+    group.add(new THREE.Points(geometry, material));
+    scene.add(group);
 
     const resize = () => {
       const { width, height } = el.getBoundingClientRect();
       renderer.setSize(width, height, false);
       camera.aspect = width / Math.max(height, 1);
-      camera.position.z = camera.aspect < 0.9 ? 8.2 : 7.4;
       camera.updateProjectionMatrix();
+      // Dot size in pixels scales with canvas height.
+      material.uniforms.uScale.value = height * renderer.getPixelRatio() * 0.9;
     };
     const ro = new ResizeObserver(resize);
     ro.observe(el);
     resize();
 
-    // Pointer: tilt target, hover (inside the hero section) floods colour.
-    const target = { x: 0, y: 0, hover: 0 };
+    // Pointer → point on the N's plane, in the N's own space.
+    const ndc = new THREE.Vector2();
+    const ray = new THREE.Raycaster();
+    const plane = new THREE.Plane();
+    const normal = new THREE.Vector3();
+    const mouse = new THREE.Vector3(99, 99, 0);
+    const tilt = { x: 0, y: 0 };
+    let pointerIn = false;
     const section = el.closest("section") ?? el;
     const onMove = (e: PointerEvent) => {
-      target.x = (e.clientX / innerWidth) * 2 - 1;
-      target.y = (e.clientY / innerHeight) * 2 - 1;
+      const r = el.getBoundingClientRect();
+      ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+      tilt.x = (e.clientX / innerWidth) * 2 - 1;
+      tilt.y = (e.clientY / innerHeight) * 2 - 1;
+      pointerIn = true;
     };
-    const onEnter = () => (target.hover = 1);
-    const onLeave = () => (target.hover = 0);
-    addEventListener("pointermove", onMove);
-    section.addEventListener("pointerenter", onEnter);
+    const onLeave = () => (pointerIn = false);
+    section.addEventListener("pointermove", onMove);
     section.addEventListener("pointerleave", onLeave);
 
     let visible = true;
     const io = new IntersectionObserver(([e]) => (visible = e.isIntersecting));
     io.observe(el);
 
+    const R = 0.75; // cursor influence radius, in N units
+    const step = (t: number) => {
+      mouse.set(99, 99, 0);
+      if (pointerIn) {
+        ray.setFromCamera(ndc, camera);
+        plane.setFromNormalAndCoplanarPoint(normal.set(0, 0, 1).applyQuaternion(group.quaternion), group.position);
+        if (ray.ray.intersectPlane(plane, mouse)) group.worldToLocal(mouse);
+        else mouse.set(99, 99, 0);
+      }
+
+      const cs = Math.cos(t * 0.15), sn = Math.sin(t * 0.15);
+      for (let i = 0; i < count; i++) {
+        const k = i * 3;
+        let hx = home[k], hz = home[k + 2];
+        if (i >= nCount + ballCount) {
+          // Dust slowly orbits.
+          hx = home[k] * cs - home[k + 2] * sn;
+          hz = home[k] * sn + home[k + 2] * cs;
+        }
+        const w = Math.sin(t * 1.4 + phase[i]) * 0.015;
+        const tx = hx + w, ty = home[k + 1] + w, tz = hz;
+
+        const dx = pos[k] - mouse.x, dy = pos[k + 1] - mouse.y;
+        const d2 = dx * dx + dy * dy;
+        if (d2 < R * R) {
+          const d = Math.sqrt(d2) + 1e-4;
+          const f = (1 - d / R) ** 2 * 0.09;
+          vel[k] += (dx / d) * f;
+          vel[k + 1] += (dy / d) * f;
+          vel[k + 2] += (phase[i] > Math.PI ? 1 : -1) * f * 0.8;
+        }
+        // Spring home with damping: a jelly-like return.
+        vel[k] = (vel[k] + (tx - pos[k]) * 0.035) * 0.88;
+        vel[k + 1] = (vel[k + 1] + (ty - pos[k + 1]) * 0.035) * 0.88;
+        vel[k + 2] = (vel[k + 2] + (tz - pos[k + 2]) * 0.035) * 0.88;
+        pos[k] += vel[k];
+        pos[k + 1] += vel[k + 1];
+        pos[k + 2] += vel[k + 2];
+      }
+      posAttr.needsUpdate = true;
+
+      group.rotation.y += (tilt.x * 0.45 + Math.sin(t * 0.5) * 0.18 - group.rotation.y) * 0.05;
+      group.rotation.x += (tilt.y * 0.3 - group.rotation.x) * 0.05;
+      group.position.y = Math.sin(t * 0.9) * 0.06;
+    };
+
     let raf = 0;
-    let hover = 0;
     const clock = new THREE.Clock();
     const tick = () => {
       raf = requestAnimationFrame(tick);
       if (!visible || document.hidden) return;
-      const t = clock.getElapsedTime();
-      hover += (target.hover - hover) * 0.06;
-      material.color.copy(ORANGE).lerp(LIME, hover);
-      dotMat.color.copy(LIME).lerp(ORANGE, hover);
-      // Lean toward the cursor, with a slow idle sway and float.
-      logo.rotation.y += (target.x * 0.7 + Math.sin(t * 0.6) * 0.25 - logo.rotation.y) * 0.06;
-      logo.rotation.x += (target.y * 0.45 - logo.rotation.x) * 0.06;
-      logo.position.y = Math.sin(t * 1.1) * 0.08;
-      dot.position.y = 1.5 + Math.sin(t * 2.2) * 0.1;
+      step(clock.getElapsedTime());
       renderer.render(scene, camera);
     };
     if (reduce) renderer.render(scene, camera);
@@ -121,17 +226,10 @@ export default function HeroObject() {
       cancelAnimationFrame(raf);
       ro.disconnect();
       io.disconnect();
-      removeEventListener("pointermove", onMove);
-      section.removeEventListener("pointerenter", onEnter);
+      section.removeEventListener("pointermove", onMove);
       section.removeEventListener("pointerleave", onLeave);
-      scene.traverse((o) => {
-        if (o instanceof THREE.Mesh) {
-          o.geometry.dispose();
-          (o.material as THREE.Material).dispose();
-        }
-      });
-      scene.environment?.dispose();
-      pmrem.dispose();
+      geometry.dispose();
+      material.dispose();
       renderer.dispose();
       renderer.domElement.remove();
     };
