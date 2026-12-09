@@ -1,9 +1,9 @@
 "use client";
 
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ArrowUpRight, Menu, MessageCircle, X } from "lucide-react";
+import { ArrowUpRight, Menu, X } from "lucide-react";
 import { useEffect, useState } from "react";
-import { PHONE_DISPLAY, services, whatsappHref } from "@/lib/site";
+import { services } from "@/lib/site";
 
 const links = [
   { label: "Services", href: "/#services" },
@@ -56,18 +56,6 @@ export default function PublicHeader() {
         </nav>
 
         <div className="flex items-center gap-3">
-          {whatsappHref ? (
-            <a
-              href={whatsappHref}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={`WhatsApp NorthFlow at ${PHONE_DISPLAY}`}
-              className="public-focus inline-flex h-11 w-11 items-center justify-center rounded-full border border-[var(--ink)] transition-colors hover:bg-[var(--lime)] lg:h-12 lg:w-auto lg:gap-2 lg:px-5 lg:text-sm lg:font-extrabold"
-            >
-              <MessageCircle className="h-4 w-4" />
-              <span className="hidden lg:inline">{PHONE_DISPLAY}</span>
-            </a>
-          ) : null}
           <a
             href="/start"
             className="public-focus group hidden min-h-12 items-center gap-2 rounded-full bg-[var(--ink)] px-5 text-sm font-extrabold text-[var(--background)] transition-colors hover:bg-[var(--lime)] hover:text-[var(--ink)] sm:inline-flex"
