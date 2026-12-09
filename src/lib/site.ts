@@ -4,9 +4,10 @@
 export const SITE_URL = "https://www.northflow.in";
 export const EMAIL = "northflow.work@gmail.com";
 
-// TODO(ravi): add the business number for calls + WhatsApp, digits only with country code, e.g. "919876543210".
+// Business number for calls + WhatsApp: digits only, with country code.
 // While empty, every call/WhatsApp link and the JSON-LD telephone stay hidden.
-export const PHONE = "";
+export const PHONE = "918847689239";
+export const PHONE_DISPLAY = "+91 88476 89239";
 export const phoneHref = PHONE ? `tel:+${PHONE}` : "";
 export const whatsappHref = PHONE ? `https://wa.me/${PHONE}` : "";
 

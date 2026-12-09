@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowUp, ArrowUpRight, Mail, MessageCircle, Phone } from "lucide-react";
-import { EMAIL, PHONE, phoneHref, services, whatsappHref } from "@/lib/site";
+import { EMAIL, PHONE, PHONE_DISPLAY, phoneHref, services, whatsappHref } from "@/lib/site";
 import { Container } from "./Primitives";
 
 const columns = [
@@ -36,7 +36,7 @@ export default function PublicFooter() {
               {PHONE ? (
                 <>
                   <a href={phoneHref} className="public-focus inline-flex items-center gap-2 hover:text-[var(--lime)]">
-                    <Phone className="h-4 w-4" /> +{PHONE}
+                    <Phone className="h-4 w-4" /> {PHONE_DISPLAY}
                   </a>
                   <a href={whatsappHref} className="public-focus inline-flex items-center gap-2 hover:text-[var(--lime)]">
                     <MessageCircle className="h-4 w-4" /> WhatsApp us
